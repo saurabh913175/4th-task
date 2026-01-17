@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Portfolio | Task 4</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    /* ---------- GENERAL STYLES ---------- */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+    }
+
+    h2 {
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    section {
+      padding: 40px 20px;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    /* ---------- NAVBAR ---------- */
+    nav {
+      background: #333;
+      padding: 15px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: #fff;
+      margin: 10px 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    nav a:hover {
+      color: #00bcd4;
+    }
+
+    /* ---------- ABOUT ---------- */
+    .about {
+      text-align: center;
+    }
+
+    /* ---------- PROJECT CARDS ---------- */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    /* ---------- TODO APP ---------- */
+    .todo input {
+      padding: 10px;
+      width: 70%;
+    }
+
+    .todo button {
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: #fff;
+      margin: 5px 0;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* ---------- PRODUCTS ---------- */
+    .filters {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .product {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 6px;
+    }
+
+    /* ---------- CONTACT ---------- */
+    .contact input, .contact textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+    }
+
+    /* ---------- RESPONSIVE ---------- */
+    @media (max-width: 600px) {
+      nav {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ---------- NAVIGATION ---------- -->
+<nav>
+  <a href="#about">About</a>
+  <a href="#projects">Projects</a>
+  <a href="#todo">To-Do App</a>
+  <a href="#products">Products</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<!-- ---------- ABOUT ---------- -->
+<section id="about" class="about">
+  <h2>About Me</h2>
+  <p>Hello! I am a Frontend Developer skilled in HTML, CSS, and JavaScript.</p>
+</section>
+
+<!-- ---------- PROJECTS ---------- -->
+<section id="projects">
+  <h2>Projects</h2>
+  <div class="projects-grid">
+    <div class="card">Portfolio Website</div>
+    <div class="card">To-Do App with Local Storage</div>
+    <div class="card">Product Listing Page</div>
+  </div>
+</section>
+
+<!-- ---------- TODO APP ---------- -->
+<section id="todo" class="todo">
+  <h2>To-Do List (Local Storage)</h2>
+  <input type="text" id="taskInput" placeholder="Enter task">
+  <button onclick="addTask()">Add</button>
+  <ul id="taskList"></ul>
+</section>
+
+<!-- ---------- PRODUCTS ---------- -->
+<section id="products">
+  <h2>Product Listing</h2>
+
+  <div class="filters">
+    <select id="category" onchange="filterProducts()">
+      <option value="all">All Categories</option>
+      <option value="electronics">Electronics</option>
+      <option value="fashion">Fashion</option>
+    </select>
+
+    <select onchange="sortProducts(this.value)">
+      <option value="price">Sort by Price</option>
+      <option value="rating">Sort by Rating</option>
+    </select>
+  </div>
+
+  <div id="productList"></div>
+</section>
+
+<!-- ---------- CONTACT ---------- -->
+<section id="contact" class="contact">
+  <h2>Contact Me</h2>
+  <input type="text" placeholder="Your Name">
+  <input type="email" placeholder="Your Email">
+  <textarea placeholder="Your Message"></textarea>
+  <button>Send</button>
+</section>
+
+<!-- ---------- JAVASCRIPT ---------- -->
+<script>
+  /* ----- TODO APP ----- */
+  let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+  function renderTasks() {
+    const list = document.getElementById("taskList");
+    list.innerHTML = "";
+    tasks.forEach((task, index) => {
+      list.innerHTML += `
+        <li>
+          ${task}
+          <button onclick="deleteTask(${index})">❌</button>
+        </li>`;
+    });
+  }
+
+  function addTask() {
+    const input = document.getElementById("taskInput");
+    if (input.value !== "") {
+      tasks.push(input.value);
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+      input.value = "";
+      renderTasks();
+    }
+  }
+
+  function deleteTask(index) {
+    tasks.splice(index, 1);
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    renderTasks();
+  }
+
+  renderTasks();
+
+  /* ----- PRODUCTS ----- */
+  const products = [
+    { name: "Phone", category: "electronics", price: 500, rating: 4.5 },
+    { name: "Laptop", category: "electronics", price: 900, rating: 4.8 },
+    { name: "Shirt", category: "fashion", price: 40, rating: 4.1 },
+    { name: "Shoes", category: "fashion", price: 70, rating: 4.3 }
+  ];
+
+  let filteredProducts = [...products];
+
+  function displayProducts(items) {
+    const container = document.getElementById("productList");
+    container.innerHTML = "";
+    items.forEach(p => {
+      container.innerHTML += `
+        <div class="product">
+          <h3>${p.name}</h3>
+          <p>Category: ${p.category}</p>
+          <p>Price: $${p.price}</p>
+          <p>Rating: ${p.rating}</p>
+        </div>`;
+    });
+  }
+
+  function filterProducts() {
+    const category = document.getElementById("category").value;
+    filteredProducts = category === "all"
+      ? products
+      : products.filter(p => p.category === category);
+    displayProducts(filteredProducts);
+  }
+
+  function sortProducts(type) {
+    filteredProducts.sort((a, b) => a[type] - b[type]);
+    displayProducts(filteredProducts);
+  }
+
+  displayProducts(products);
+</script>
+
+</body>
+</html>
